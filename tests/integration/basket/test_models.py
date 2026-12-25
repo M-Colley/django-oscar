@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from decimal import Decimal as D
 
+from django.core.exceptions import PermissionDenied
 from django.test import TestCase
 
 from oscar.apps.basket.models import Basket
@@ -288,6 +289,19 @@ class TestANonEmptyBasket(TestCase):
             allowed, message = self.basket.is_quantity_allowed(qty=5000)
             self.assertTrue(allowed)
             self.assertIsNone(message)
+
+
+class TestDeletingALine(TestCase):
+    def test_is_refused_for_a_non_editable_basket(self):
+        for transition in ("freeze", "submit"):
+            with self.subTest(transition):
+                basket = factories.create_basket()
+                line = basket.lines.get()
+                getattr(basket, transition)()
+
+                with self.assertRaises(PermissionDenied):
+                    line.delete()
+                self.assertEqual(basket.lines.count(), 1)
 
 
 class TestMergingTwoBaskets(TestCase):

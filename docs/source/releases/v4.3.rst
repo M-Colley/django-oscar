@@ -29,6 +29,10 @@ Backwards incompatible changes
   ``['a']``, ``banana-split`` is no longer turned into ``banansplit``. Newly
   generated slugs can differ from those of earlier releases.
 
+- ``Line.delete()`` raises ``PermissionDenied`` for a basket that cannot be
+  edited, for instance a frozen or submitted one, as ``Line.save()`` already
+  does.
+
 
 .. _new_in_4.3:
 
